@@ -127,24 +127,29 @@ def run_checks(original_websites):
             errors.append(f"No GTM container ID found: {website_url}")
     full_log.append("")
 
+    # Issues summary goes first in the saved log, full per-site run below it.
+    if errors:
+        summary = ["=== ISSUES SUMMARY ==="] + [f"- {e}" for e in errors] + [""]
+    else:
+        summary = ["=== ISSUES SUMMARY ===", "No issues found. All sites healthy.", ""]
+    full_log = summary + full_log
+
     return full_log, errors
 
 
-def defang(text):
-    # Prevents Outlook/mail clients from auto-linkifying URLs (which then get
-    # rewritten into hard-to-read Safe Links wrappers) - the full log attachment
-    # keeps real URLs, only the email body text is defanged.
-    return text.replace("https://", "hxxps://").replace("http://", "hxxp://")
-
-
-def build_email(full_log, errors, duration):
+def build_email(errors, duration):
+    # No URLs/domains at all in the body - mail clients (Outlook Safe Links)
+    # auto-linkify and rewrap any URL-like text, even defanged (hxxp://) ones.
     now_str = datetime.now().strftime("%d/%m/%Y %H:%M")
     status = "issues found" if errors else "all clear"
     subject = f"GTM health check ({now_str}) - {status}"
 
     if errors:
-        body_lines = [f"GTM health check ran {now_str} in {duration:.1f}s.", "", f"{len(errors)} issue(s) found:", ""]
-        body_lines.extend(f"- {defang(e)}" for e in errors)
+        body_lines = [
+            f"GTM health check ran {now_str} in {duration:.1f}s.",
+            "",
+            f"{len(errors)} issue(s) found. See the attached log (issues are listed first) for details.",
+        ]
     else:
         body_lines = [f"GTM health check ran {now_str} in {duration:.1f}s.", "", "No issues found. All sites healthy."]
 
@@ -188,7 +193,7 @@ def main():
 
     FULL_LOG_PATH.write_text("\n".join(full_log), encoding="utf-8")
 
-    subject, body = build_email(full_log, errors, duration)
+    subject, body = build_email(errors, duration)
     print(subject)
     print(body)
 

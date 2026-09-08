@@ -128,6 +128,13 @@ def run_checks(original_websites):
     return full_log, errors
 
 
+def defang(text):
+    # Prevents Outlook/mail clients from auto-linkifying URLs (which then get
+    # rewritten into hard-to-read Safe Links wrappers) - the full log attachment
+    # keeps real URLs, only the email body text is defanged.
+    return text.replace("https://", "hxxps://").replace("http://", "hxxp://")
+
+
 def build_email(full_log, errors, duration):
     now_str = datetime.now().strftime("%d/%m/%Y %H:%M")
     status = "issues found" if errors else "all clear"
@@ -135,7 +142,7 @@ def build_email(full_log, errors, duration):
 
     if errors:
         body_lines = [f"GTM health check ran {now_str} in {duration:.1f}s.", "", f"{len(errors)} issue(s) found:", ""]
-        body_lines.extend(f"- {e}" for e in errors)
+        body_lines.extend(f"- {defang(e)}" for e in errors)
     else:
         body_lines = [f"GTM health check ran {now_str} in {duration:.1f}s.", "", "No issues found. All sites healthy."]
 

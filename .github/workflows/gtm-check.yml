@@ -17,10 +17,8 @@ jobs:
           python-version: "3.12"
 
       - run: pip install -r requirements.txt
-        working-directory: gtm-health-check
 
       - run: python check_gtm.py
-        working-directory: gtm-health-check
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -33,5 +31,5 @@ jobs:
         if: always()
         with:
           name: gtm-check-full-log
-          path: gtm-health-check/gtm_check_full_log.txt
+          path: gtm_check_full_log.txt
           retention-days: 30

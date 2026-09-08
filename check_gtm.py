@@ -48,7 +48,9 @@ def get_webpage_content(url, timeout=REQUEST_TIMEOUT):
 
 
 def find_domains_before_gtmjs(html_content):
-    return re.findall(r"//(.*?)/gtm\.js", html_content)
+    # Character class (not ".*?") so an unrelated "//" earlier in the page can't
+    # swallow everything up to the next "/gtm.js" as a bogus "domain".
+    return re.findall(r'//([^/\s"\'<>]+)/gtm\.js', html_content)
 
 
 def get_base_domain(url):

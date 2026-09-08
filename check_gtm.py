@@ -6,19 +6,16 @@ confirms a GTM container ID is present. Emails a summary report and
 attaches the full log.
 
 Runs unattended in GitHub Actions - all secrets come from environment
-variables, no interactive input.
+variables, no interactive input. Email is sent via the SendGrid API since
+corporate M365 mailboxes commonly block SMTP AUTH.
 """
+import base64
 import csv
 import os
 import re
-import smtplib
-import ssl
 import sys
 import time
 from datetime import datetime
-from email.mime.application import MIMEApplication
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -144,30 +141,36 @@ def build_email(full_log, errors, duration):
 
 
 def send_email(subject, body, attachment_path):
-    smtp_host = os.environ["SMTP_HOST"]
-    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
-    smtp_user = os.environ["SMTP_USER"]
-    smtp_password = os.environ["SMTP_PASSWORD"]
-    mail_from = os.environ.get("MAIL_FROM", smtp_user)
+    api_key = os.environ["SENDGRID_API_KEY"]
+    mail_from = os.environ["MAIL_FROM"]
     mail_to = [addr.strip() for addr in os.environ["MAIL_TO"].split(",") if addr.strip()]
 
-    msg = MIMEMultipart()
-    msg["From"] = mail_from
-    msg["To"] = ", ".join(mail_to)
-    msg["Subject"] = subject
-    msg.attach(MIMEText(body, "plain"))
+    payload = {
+        "personalizations": [{"to": [{"email": addr} for addr in mail_to]}],
+        "from": {"email": mail_from},
+        "subject": subject,
+        "content": [{"type": "text/plain", "value": body}],
+    }
 
     if attachment_path.exists():
-        with open(attachment_path, "rb") as f:
-            part = MIMEApplication(f.read(), Name=attachment_path.name)
-        part["Content-Disposition"] = f'attachment; filename="{attachment_path.name}"'
-        msg.attach(part)
+        encoded = base64.b64encode(attachment_path.read_bytes()).decode("ascii")
+        payload["attachments"] = [
+            {
+                "content": encoded,
+                "filename": attachment_path.name,
+                "type": "text/plain",
+                "disposition": "attachment",
+            }
+        ]
 
-    context = ssl.create_default_context()
-    with smtplib.SMTP(smtp_host, smtp_port) as server:
-        server.starttls(context=context)
-        server.login(smtp_user, smtp_password)
-        server.sendmail(mail_from, mail_to, msg.as_string())
+    response = requests.post(
+        "https://api.sendgrid.com/v3/mail/send",
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        json=payload,
+        timeout=REQUEST_TIMEOUT,
+    )
+    if response.status_code >= 300:
+        raise RuntimeError(f"SendGrid error {response.status_code}: {response.text}")
 
 
 def main():

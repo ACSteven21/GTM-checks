@@ -24,39 +24,29 @@ attached.
 ## One-time setup
 
 1. Push this folder to your repo: `https://github.com/ACSteven21/GTM-checks.git`.
-2. In the repo, go to **Settings > Secrets and variables > Actions** and add:
+2. Create a free [SendGrid](https://sendgrid.com/) account (100 emails/day
+   free tier is plenty for this). Corporate M365 mailboxes commonly block
+   SMTP AUTH, so we send through SendGrid's API instead - `MAIL_TO` can still
+   be your Atlas Copco address, only the *sending* relay is SendGrid.
+   - Under **Settings > Sender Authentication**, verify a single sender
+     (an email address you control) - this becomes `MAIL_FROM`.
+   - Under **Settings > API Keys**, create a key with **Mail Send** permission.
+3. In the repo, go to **Settings > Secrets and variables > Actions** and add:
 
    | Secret | Example | Notes |
    |---|---|---|
-   | `SMTP_HOST` | `smtp.office365.com` | |
-   | `SMTP_PORT` | `587` | |
-   | `SMTP_USER` | `steven.gobeyn@atlascopco.com` | mailbox used to send |
-   | `SMTP_PASSWORD` | *(app password)* | see note below |
-   | `MAIL_FROM` | `steven.gobeyn@atlascopco.com` | optional, defaults to `SMTP_USER` |
+   | `SENDGRID_API_KEY` | `SG.xxxxx` | the API key from SendGrid |
+   | `MAIL_FROM` | the address you verified in SendGrid | |
    | `MAIL_TO` | `steven.gobeyn@atlascopco.com` | comma-separate for multiple recipients |
 
-3. That's it - the workflow runs automatically Mon-Fri at 07:00 UTC. You can
+4. That's it - the workflow runs automatically Mon-Fri at 07:00 UTC. You can
    also trigger it manually from the **Actions** tab ("Run workflow").
-
-### Note on the Office 365 mailbox password
-
-Corporate Microsoft 365 tenants commonly disable SMTP AUTH / basic auth by
-default. If login fails with an authentication error:
-
-- Ask IT to enable **SMTP AUTH** for the mailbox, and use an **app password**
-  if MFA is enabled (regular password won't work with MFA).
-- If IT can't enable that, the simplest fallback is to use a free-tier
-  transactional email service (e.g. a Gmail account with an app password, or
-  a service like SendGrid/Mailgun) as the sender, with `MAIL_TO` still set to
-  your Atlas Copco address.
 
 ## Local run
 
 ```powershell
-$env:SMTP_HOST="smtp.office365.com"
-$env:SMTP_PORT="587"
-$env:SMTP_USER="you@example.com"
-$env:SMTP_PASSWORD="app-password"
+$env:SENDGRID_API_KEY="SG.xxxxx"
+$env:MAIL_FROM="you@example.com"
 $env:MAIL_TO="you@example.com"
 pip install -r requirements.txt
 python check_gtm.py

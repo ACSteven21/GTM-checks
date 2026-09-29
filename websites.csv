@@ -1,61 +1,61 @@
-original_url
-https://metrics.abacaircompressors.com/healthy
-https://metrics.agre.at/healthy
-https://metrics.agre.de/healthy
-https://metrics.airnet-system.com/healthy
-https://metrics.alup.com/healthy
-https://metrics.amicair.com/healthy
-https://metrics.apt-tools.com/healthy
-https://metrics.atlascopcogroup.com/healthy
-https://metrics.atlascopco.com/healthy
-https://metrics.atlascopco.com.cn/healthy
-https://metrics.balma.com/healthy
-https://metrics.beaconmedaes.com/healthy
-https://metrics.ceccato.com/healthy
-https://metrics.cerestechnologies.com/healthy
-https://metrics.chicago-pneumatic.com/healthy
-https://metrics.class1inc.com/healthy
-https://metrics.compresseurs-mauguiere.com/healthy
-https://metrics.cp.com/healthy
-https://metrics.cpcpumps.com/healthy
-https://metrics.creemers.nl/healthy
-https://metrics.csk.kr/healthy
-https://metrics.cvs-eng.com/healthy
-https://metrics.danmil.com/healthy
-https://metrics.dekkervacuum.com/healthy
-https://metrics.eco-steamandheating.com/healthy
-https://metrics.edwardsvacuum.com/healthy
-https://metrics.edwardsvacuum.cn/healthy
-https://metrics.ekomak.com/healthy
-https://metrics.eurochiller.com/healthy
-https://metrics.fiac.it/healthy
-https://metrics.geveke.com/healthy
-https://metrics.isravision.com/healthy
-https://metrics.itubombas.com.br/healthy
-https://metrics.liutech.com/healthy
-https://metrics.kyungwon.com/healthy
-https://metrics.leybold.com/healthy
-https://metrics.leybold.cn/healthy
-https://metrics.mark-compressors.com/healthy
-https://metrics.medgas-technik.de/healthy
-https://metrics.midsouthmach.com/healthy
-https://metrics.mustangairservices.com/healthy
-https://metrics.nano-purification.com/healthy
-https://metrics.pneumatech.com/healthy
-https://metrics.powerhouse.com/healthy
-https://metrics.puska.com/healthy
-https://metrics.randair.co.za/healthy
-https://metrics.reno.dk/healthy
-https://metrics.rodcraft.com/healthy
-https://metrics.schneider-airsystems.com/healthy
-https://metrics.schneider-airsystems.de/healthy
-https://metrics.sogimair.com/healthy
-https://metrics.stokesvacuum.com/healthy
-https://metrics.trilliumus.com/healthy
-https://metrics.variscopumps.com/healthy
-https://metrics.walkerfiltration.com/healthy
-https://metrics.water4all.org/healthy
-https://metrics.worthington-creyssensac.com/healthy
-http://metrics.desouttertools.com/healthy
-http://metrics.fujitools.com/healthy
-http://metrics.rodcraft.com/healthy
+brand,original_url,status
+ABAC,https://metrics.abacaircompressors.com/healthy,live
+AGRE AT,https://metrics.agre.at/healthy,live
+AGRE DE,https://metrics.agre.de/healthy,live
+Airnet,https://metrics.airnet-system.com/healthy,live
+ALUP,https://metrics.alup.com/healthy,live
+Amicair,https://metrics.amicair.com/healthy,live
+APT,https://metrics.apt-tools.com/healthy,live
+Atlas Copco Group,https://metrics.atlascopcogroup.com/healthy,live
+Atlas Copco,https://metrics.atlascopco.com/healthy,live
+Atlas Copco CN,https://metrics.atlascopco.com.cn/healthy,live
+Balma,https://metrics.balma.com/healthy,live
+Beacon Medaes,https://metrics.beaconmedaes.com/healthy,live
+Ceccato,https://metrics.ceccato.com/healthy,live
+Ceres Technologies,https://metrics.cerestechnologies.com/healthy,live
+Chicago Pneumatic,https://metrics.chicago-pneumatic.com/healthy,live
+Class 1 Inc,https://metrics.class1inc.com/healthy,live
+Compresseurs Mauguiere,https://metrics.compresseurs-mauguiere.com/healthy,live
+CP,https://metrics.cp.com/healthy,live
+CPC Pumps,https://metrics.cpcpumps.com/healthy,live
+Creemers,https://metrics.creemers.nl/healthy,live
+CSK,https://metrics.csk.kr/healthy,live
+CVS Engineering,https://metrics.cvs-eng.com/healthy,live
+Danmil,https://metrics.danmil.com/healthy,live
+Dekker Vacuum,https://metrics.dekkervacuum.com/healthy,live
+ECO Steam and Heating,https://metrics.eco-steamandheating.com/healthy,live
+Edwards Vacuum,https://metrics.edwardsvacuum.com/healthy,live
+Edwards Vacuum CN,https://metrics.edwardsvacuum.cn/healthy,live
+Ekomak,https://metrics.ekomak.com/healthy,live
+Eurochiller,https://metrics.eurochiller.com/healthy,live
+Fiac,https://metrics.fiac.it/healthy,live
+Geveke,https://metrics.geveke.com/healthy,live
+Isravision,https://metrics.isravision.com/healthy,live
+Itubombas,https://metrics.itubombas.com.br/healthy,live
+Liutech,https://metrics.liutech.com/healthy,live
+KyungWon,https://metrics.kyungwon.com/healthy,live
+Leybold,https://metrics.leybold.com/healthy,live
+Leybold CN,https://metrics.leybold.cn/healthy,live
+Mark Compressors,https://metrics.mark-compressors.com/healthy,live
+Medgas Technik,https://metrics.medgas-technik.de/healthy,live
+MidSouthMach,https://metrics.midsouthmach.com/healthy,live
+Mustang Air Services,https://metrics.mustangairservices.com/healthy,live
+Nano Purification,https://metrics.nano-purification.com/healthy,live
+Pneumatech,https://metrics.pneumatech.com/healthy,live
+Powerhouse,https://metrics.powerhouse.com/healthy,live
+Puska,https://metrics.puska.com/healthy,live
+Randair,https://metrics.randair.co.za/healthy,live
+Reno,https://metrics.reno.dk/healthy,live
+Rodcraft,https://metrics.rodcraft.com/healthy,live
+Schneider Airsystems COM,https://metrics.schneider-airsystems.com/healthy,live
+Schneider Airsystems DE,https://metrics.schneider-airsystems.de/healthy,live
+Sogimair,https://metrics.sogimair.com/healthy,live
+Stokes Vacuum,https://metrics.stokesvacuum.com/healthy,live
+Trillium US,https://metrics.trilliumus.com/healthy,live
+Varisco Pumps,https://metrics.variscopumps.com/healthy,live
+Walker Filtration,https://metrics.walkerfiltration.com/healthy,live
+Water for All,https://metrics.water4all.org/healthy,live
+Worthington Creyssensac,https://metrics.worthington-creyssensac.com/healthy,live
+Desoutter Tools,http://metrics.desouttertools.com/healthy,live
+Fuji Tools,http://metrics.fujitools.com/healthy,live
+Rodcraft HTTP,http://metrics.rodcraft.com/healthy,live

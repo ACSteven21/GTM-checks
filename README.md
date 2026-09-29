@@ -15,8 +15,10 @@ attached.
 ## Files
 
 - `check_gtm.py` - main script, runs all three checks and sends the email.
-- `websites.csv` - list of `original_url` values to check (one per line, the
-  `.../healthy` URL). Add/remove sites here.
+- `websites.csv` - the brands to check. Columns:
+  - `brand` - display name used in the report.
+  - `original_url` - the `https://metrics.<domain>/healthy` URL.
+  - `status` - `live` to check it, anything else (e.g. `pending`) to skip it.
 - `requirements.txt` - Python dependencies.
 - `.github/workflows/gtm-check.yml` - schedules the run weekdays and wires up
   the secrets below.
@@ -52,6 +54,22 @@ $env:MAIL_TO="you@example.com"
 pip install -r requirements.txt
 python check_gtm.py
 ```
+
+## Adding or pausing a brand
+
+Edit `websites.csv` - no code changes needed.
+
+Add a new brand by appending one line:
+
+```csv
+New Brand,https://metrics.newbrand.com/healthy,pending
+```
+
+Set `status` to `pending` while the site isn't launched yet: it is left out of
+the checks entirely and listed under "SKIPPED (not live)" instead of being
+reported as a failure. Flip it to `live` on launch day and it starts being
+checked on the next run. Anything other than `live` counts as not live, so you
+can also use values like `paused` or `retired` if that reads better.
 
 ## Adjusting the schedule
 

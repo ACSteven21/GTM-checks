@@ -32,9 +32,18 @@ REQUEST_TIMEOUT = 10
 
 
 def load_websites(csv_path):
+    # status other than "live" (e.g. "pending") means the brand isn't launched
+    # yet, so it is skipped rather than reported as a failure.
+    active, skipped = [], []
     with open(csv_path, newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        return [row["original_url"].strip() for row in reader if row.get("original_url", "").strip()]
+        for row in csv.DictReader(f):
+            url = (row.get("original_url") or "").strip()
+            if not url:
+                continue
+            brand = (row.get("brand") or "").strip() or url
+            status = ((row.get("status") or "live").strip() or "live").lower()
+            (active if status == "live" else skipped).append((brand, url, status))
+    return active, skipped
 
 
 def get_webpage_content(url, timeout=REQUEST_TIMEOUT):
@@ -63,7 +72,8 @@ def find_gtm_container_ids(content):
     return sorted(set(re.findall(r"GTM-[A-Z0-9]+", content)))
 
 
-def run_checks(original_websites):
+def run_checks(active_sites, skipped_sites):
+    original_websites = [url for _, url, _ in active_sites]
     transformed_websites = [
         url.replace("https://metrics.", "https://www.").replace("http://metrics.", "http://www.").replace("/healthy", "")
         for url in original_websites
@@ -132,12 +142,18 @@ def run_checks(original_websites):
         summary = ["=== ISSUES SUMMARY ==="] + [f"- {e}" for e in errors] + [""]
     else:
         summary = ["=== ISSUES SUMMARY ===", "No issues found. All sites healthy.", ""]
+
+    if skipped_sites:
+        summary += [f"=== SKIPPED (not live) - {len(skipped_sites)} brand(s) ==="]
+        summary += [f"- {brand} [{status}]: {url}" for brand, url, status in skipped_sites]
+        summary += [""]
+
     full_log = summary + full_log
 
     return full_log, errors
 
 
-def build_email(errors, duration):
+def build_email(errors, skipped_sites, duration):
     # No URLs/domains at all in the body - mail clients (Outlook Safe Links)
     # auto-linkify and rewrap any URL-like text, even defanged (hxxp://) ones.
     now_str = datetime.now().strftime("%d/%m/%Y %H:%M")
@@ -152,6 +168,9 @@ def build_email(errors, duration):
         ]
     else:
         body_lines = [f"GTM health check ran {now_str} in {duration:.1f}s.", "", "No issues found. All sites healthy."]
+
+    if skipped_sites:
+        body_lines += ["", f"{len(skipped_sites)} brand(s) skipped as not live: " + ", ".join(b for b, _, _ in skipped_sites)]
 
     body_lines.append("")
     body_lines.append("Full log is attached.")
@@ -187,13 +206,13 @@ def send_email(subject, body, attachment_path):
 
 def main():
     start_time = time.time()
-    original_websites = load_websites(WEBSITES_CSV)
-    full_log, errors = run_checks(original_websites)
+    active_sites, skipped_sites = load_websites(WEBSITES_CSV)
+    full_log, errors = run_checks(active_sites, skipped_sites)
     duration = time.time() - start_time
 
     FULL_LOG_PATH.write_text("\n".join(full_log), encoding="utf-8")
 
-    subject, body = build_email(errors, duration)
+    subject, body = build_email(errors, skipped_sites, duration)
     print(subject)
     print(body)
 

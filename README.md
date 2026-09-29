@@ -19,6 +19,11 @@ attached.
   - `brand` - display name used in the report.
   - `original_url` - the `https://metrics.<domain>/healthy` URL.
   - `status` - `live` to check it, anything else (e.g. `pending`) to skip it.
+  - `gtm_checks` - `no` to run only the `/healthy` check and skip both GTM
+    checks. Blank or `yes` runs everything.
+  - `allowed_domains` - extra GTM script domains to accept for this brand,
+    separated by `;`. Used when a site legitimately loads GTM from another
+    brand's domain.
 - `requirements.txt` - Python dependencies.
 - `.github/workflows/gtm-check.yml` - schedules the run weekdays and wires up
   the secrets below.
@@ -70,6 +75,32 @@ the checks entirely and listed under "SKIPPED (not live)" instead of being
 reported as a failure. Flip it to `live` on launch day and it starts being
 checked on the next run. Anything other than `live` counts as not live, so you
 can also use values like `paused` or `retired` if that reads better.
+
+## Per-brand exceptions
+
+Some brands legitimately don't fit the default rules. Two escape hatches, both
+set in `websites.csv`:
+
+**Health check only** - the site has no GTM container to validate, so only the
+`/healthy` endpoint is checked:
+
+```csv
+Chicago Pneumatic,https://metrics.chicago-pneumatic.com/healthy,live,no,
+```
+
+These brands are listed under "GTM checks not applicable" in the log so it's
+clear they were intentionally excluded rather than missed.
+
+**Cross-domain GTM serving** - the site loads GTM from another brand's metrics
+domain on purpose:
+
+```csv
+Leybold CN,https://metrics.leybold.cn/healthy,live,,metrics.leybold.com
+```
+
+Only the domains you list are accepted; any other unexpected domain still
+fails, so this stays a targeted exception rather than a blanket pass. Use `;`
+to list more than one.
 
 ## Adjusting the schedule
 

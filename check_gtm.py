@@ -40,9 +40,19 @@ def load_websites(csv_path):
             url = (row.get("original_url") or "").strip()
             if not url:
                 continue
-            brand = (row.get("brand") or "").strip() or url
-            status = ((row.get("status") or "live").strip() or "live").lower()
-            (active if status == "live" else skipped).append((brand, url, status))
+
+            site = {
+                "brand": (row.get("brand") or "").strip() or url,
+                "url": url,
+                "status": ((row.get("status") or "live").strip() or "live").lower(),
+                "gtm_checks": ((row.get("gtm_checks") or "yes").strip() or "yes").lower() not in ("no", "false", "0"),
+                # semicolon-separated: comma is the CSV delimiter
+                "allowed_domains": [d.strip().lower() for d in (row.get("allowed_domains") or "").split(";") if d.strip()],
+                "site_url": url.replace("https://metrics.", "https://www.")
+                .replace("http://metrics.", "http://www.")
+                .replace("/healthy", ""),
+            }
+            (active if site["status"] == "live" else skipped).append(site)
     return active, skipped
 
 
@@ -73,31 +83,33 @@ def find_gtm_container_ids(content):
 
 
 def run_checks(active_sites, skipped_sites):
-    original_websites = [url for _, url, _ in active_sites]
-    transformed_websites = [
-        url.replace("https://metrics.", "https://www.").replace("http://metrics.", "http://www.").replace("/healthy", "")
-        for url in original_websites
-    ]
-
     full_log = []
     errors = []
+    gtm_sites = [s for s in active_sites if s["gtm_checks"]]
+    health_only = [s for s in active_sites if not s["gtm_checks"]]
 
     # 1. Metrics domain health check
     full_log.append("=== Metrics domain health check ===")
     healthy_count = 0
-    for original_url in original_websites:
-        content = get_webpage_content(original_url)
+    for site in active_sites:
+        content = get_webpage_content(site["url"])
         if content:
             healthy_count += 1
-            full_log.append(f"OK   {original_url}")
+            full_log.append(f"OK   {site['url']}")
         else:
-            full_log.append(f"FAIL {original_url}")
-            errors.append(f"Metrics endpoint unreachable: {original_url}")
-    full_log.append(f"-- {healthy_count}/{len(original_websites)} metrics endpoints healthy --\n")
+            full_log.append(f"FAIL {site['url']}")
+            errors.append(f"Metrics endpoint unreachable: {site['url']}")
+    full_log.append(f"-- {healthy_count}/{len(active_sites)} metrics endpoints healthy --\n")
+
+    if health_only:
+        full_log.append("=== GTM checks not applicable (health check only) ===")
+        full_log += [f"- {s['brand']}: {s['url']}" for s in health_only]
+        full_log.append("")
 
     # 2. GTM container domain check
     full_log.append("=== GTM container domain check ===")
-    for website_url in transformed_websites:
+    for site in gtm_sites:
+        website_url = site["site_url"]
         content = get_webpage_content(website_url)
         if not content:
             full_log.append(f"FAIL {website_url}: page unreachable")
@@ -113,7 +125,12 @@ def run_checks(active_sites, skipped_sites):
 
         full_log.append(f"{website_url}")
         for domain in domains:
-            if domain == "www.googletagmanager.com" or domain.endswith(base_domain):
+            allowed = (
+                domain == "www.googletagmanager.com"
+                or domain.endswith(base_domain)
+                or domain.lower() in site["allowed_domains"]
+            )
+            if allowed:
                 full_log.append(f"  OK   {domain}")
             else:
                 full_log.append(f"  FAIL {domain} (expected to end with {base_domain})")
@@ -122,7 +139,8 @@ def run_checks(active_sites, skipped_sites):
 
     # 3. GTM container ID check
     full_log.append("=== GTM container ID check ===")
-    for website_url in transformed_websites:
+    for site in gtm_sites:
+        website_url = site["site_url"]
         content = get_webpage_content(website_url)
         if not content:
             full_log.append(f"FAIL {website_url}: page unreachable")
@@ -145,7 +163,7 @@ def run_checks(active_sites, skipped_sites):
 
     if skipped_sites:
         summary += [f"=== SKIPPED (not live) - {len(skipped_sites)} brand(s) ==="]
-        summary += [f"- {brand} [{status}]: {url}" for brand, url, status in skipped_sites]
+        summary += [f"- {s['brand']} [{s['status']}]: {s['url']}" for s in skipped_sites]
         summary += [""]
 
     full_log = summary + full_log
@@ -170,7 +188,7 @@ def build_email(errors, skipped_sites, duration):
         body_lines = [f"GTM health check ran {now_str} in {duration:.1f}s.", "", "No issues found. All sites healthy."]
 
     if skipped_sites:
-        body_lines += ["", f"{len(skipped_sites)} brand(s) skipped as not live: " + ", ".join(b for b, _, _ in skipped_sites)]
+        body_lines += ["", f"{len(skipped_sites)} brand(s) skipped as not live: " + ", ".join(s["brand"] for s in skipped_sites)]
 
     body_lines.append("")
     body_lines.append("Full log is attached.")

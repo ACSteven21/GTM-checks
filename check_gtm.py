@@ -22,6 +22,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -29,6 +30,8 @@ SCRIPT_DIR = Path(__file__).parent
 WEBSITES_CSV = SCRIPT_DIR / "websites.csv"
 FULL_LOG_PATH = SCRIPT_DIR / "gtm_check_full_log.txt"
 REQUEST_TIMEOUT = 10
+REPORT_TZ = ZoneInfo(os.environ.get("REPORT_TIMEZONE", "Europe/Brussels"))
+TARGET_LOCAL_HOUR = int(os.environ.get("TARGET_LOCAL_HOUR", "7"))
 
 
 def load_websites(csv_path):
@@ -174,7 +177,7 @@ def run_checks(active_sites, skipped_sites):
 def build_email(errors, skipped_sites, duration):
     # No URLs/domains at all in the body - mail clients (Outlook Safe Links)
     # auto-linkify and rewrap any URL-like text, even defanged (hxxp://) ones.
-    now_str = datetime.now().strftime("%d/%m/%Y %H:%M")
+    now_str = datetime.now(REPORT_TZ).strftime("%d/%m/%Y %H:%M %Z")
     status = "issues found" if errors else "all clear"
     subject = f"GTM health check ({now_str}) - {status}"
 
@@ -222,7 +225,24 @@ def send_email(subject, body, attachment_path):
         server.sendmail(mail_from, mail_to, msg.as_string())
 
 
+def should_run_now():
+    # GitHub cron is UTC-only, so the workflow fires at both candidate hours and
+    # this drops the one that isn't TARGET_LOCAL_HOUR under the current DST offset.
+    if os.environ.get("GITHUB_EVENT_NAME") != "schedule":
+        return True
+
+    local_now = datetime.now(REPORT_TZ)
+    if local_now.hour == TARGET_LOCAL_HOUR:
+        return True
+
+    print(f"Skipping: local time is {local_now:%H:%M %Z}, report is sent at {TARGET_LOCAL_HOUR:02d}:00.")
+    return False
+
+
 def main():
+    if not should_run_now():
+        return
+
     start_time = time.time()
     active_sites, skipped_sites = load_websites(WEBSITES_CSV)
     full_log, errors = run_checks(active_sites, skipped_sites)

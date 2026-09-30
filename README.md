@@ -104,6 +104,17 @@ to list more than one.
 
 ## Adjusting the schedule
 
-Edit the `cron` line in `.github/workflows/gtm-check.yml`. GitHub Actions
-cron times are always UTC, so shift the hour for your local timezone /
-daylight saving as needed.
+The report is sent at **07:00 Europe/Brussels, Mon-Fri**, year-round.
+
+GitHub Actions cron is UTC-only and doesn't follow daylight saving, so a single
+cron entry would drift by an hour twice a year. Instead the workflow fires at
+both 05:00 and 06:00 UTC, and `check_gtm.py` exits immediately on the run that
+isn't 07:00 local. Only one report is ever sent per day.
+
+To change the time, set these in the workflow's `env:` block and update both
+cron entries to the matching UTC hours:
+
+- `TARGET_LOCAL_HOUR` - the local hour to send at (default `7`)
+- `REPORT_TIMEZONE` - IANA timezone name (default `Europe/Brussels`)
+
+Manual runs from the **Actions** tab ignore the hour guard and always run.

@@ -2,8 +2,10 @@ name: GTM health check
 
 on:
   schedule:
-    # 06:00 UTC Mon-Fri -> approx 08:00 CEST / 07:00 CET
-    - cron: "0 6 * * 1-5"
+    # Target is 07:00 Europe/Brussels. GitHub cron is UTC and does not follow
+    # DST, so both candidate hours fire and check_gtm.py drops the wrong one.
+    - cron: "0 5 * * 1-5" # 07:00 CEST (summer)
+    - cron: "0 6 * * 1-5" # 07:00 CET  (winter)
   workflow_dispatch: {}
 
 jobs:

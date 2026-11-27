@@ -107,9 +107,12 @@ to list more than one.
 The report is sent at **07:00 Europe/Brussels, Mon-Fri**, year-round.
 
 GitHub Actions cron is UTC-only and doesn't follow daylight saving, so a single
-cron entry would drift by an hour twice a year. Instead the workflow fires at
-both 05:00 and 06:00 UTC, and `check_gtm.py` exits immediately on the run that
-isn't 07:00 local. Only one report is ever sent per day.
+cron entry would drift by an hour twice a year. The workflow fires at both
+05:00 and 06:00 UTC; `check_gtm.py` uses the event's cron expression and the
+current Brussels offset to accept only the correct seasonal trigger. This
+prevents both triggers from sending, even if GitHub delays a run. GitHub may
+still start the accepted run later than 07:00; Actions schedules are best-effort
+and do not guarantee an exact start time.
 
 To change the time, set these in the workflow's `env:` block and update both
 cron entries to the matching UTC hours:

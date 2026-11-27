@@ -226,17 +226,20 @@ def send_email(subject, body, attachment_path):
 
 
 def should_run_now():
-    # GitHub cron is UTC-only, so the workflow fires at both candidate hours and
-    # this drops the one that isn't TARGET_LOCAL_HOUR under the current DST offset.
+    # GitHub cron is UTC-only; only allow the cron matching today's local UTC offset.
     if os.environ.get("GITHUB_EVENT_NAME") != "schedule":
         return True
 
     local_now = datetime.now(REPORT_TZ)
-    if local_now.hour == TARGET_LOCAL_HOUR:
-        return True
+    scheduled_cron = os.environ.get("GITHUB_EVENT_SCHEDULE", "")
+    utc_offset_hours = int(local_now.utcoffset().total_seconds() // 3600)
+    expected_utc_hour = (TARGET_LOCAL_HOUR - utc_offset_hours) % 24
+    expected_cron = f"0 {expected_utc_hour} * * 1-5"
 
-    print(f"Skipping: local time is {local_now:%H:%M %Z}, report is sent at {TARGET_LOCAL_HOUR:02d}:00.")
-    return False
+    if scheduled_cron != expected_cron:
+        print(f"Skipping: schedule {scheduled_cron!r} is not the active Brussels-time schedule ({expected_cron!r}).")
+        return False
+    return True
 
 
 def main():

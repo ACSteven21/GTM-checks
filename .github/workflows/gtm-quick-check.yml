@@ -35,7 +35,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout --orphan gh-pages
           git rm -rf .
-          git checkout main -- status.json index.html
+          git checkout main -- index.html
           git add status.json index.html
           git commit -m "Update GTM status - $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
           git push -f origin gh-pages

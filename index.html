@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GTM Health Check Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .status-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-value.healthy {
+            color: #22c55e;
+        }
+
+        .stat-value.unhealthy {
+            color: #ef4444;
+        }
+
+        .stat-value.neutral {
+            color: #666;
+        }
+
+        .last-updated {
+            color: #666;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .site-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-left: 4px solid #ccc;
+            transition: all 0.3s ease;
+        }
+
+        .site-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .site-card.healthy {
+            border-left-color: #22c55e;
+            background: #f0fdf4;
+        }
+
+        .site-card.unhealthy {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .site-brand {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .site-url {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 12px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            word-break: break-all;
+            line-height: 1.4;
+        }
+
+        .site-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.healthy {
+            background: #22c55e;
+        }
+
+        .status-indicator.unhealthy {
+            background: #ef4444;
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        @keyframes pulse-red {
+            0%, 100% {
+                opacity: 1;
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+            50% {
+                opacity: 0.8;
+            }
+            100% {
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+        }
+
+        .text-healthy {
+            color: #22c55e;
+        }
+
+        .text-unhealthy {
+            color: #ef4444;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+
+        .error {
+            background: #fef2f2;
+            border-left: 4px solid #ef4444;
+            color: #991b1b;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .site-card {
+                transition: none;
+            }
+            .status-indicator {
+                animation: none;
+            }
+        }
+
+        .refresh-info {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏥 GTM Health Check Dashboard</h1>
+            <div class="status-summary" id="summary">
+                <div class="stat-box">
+                    <div class="stat-label">Total Domains</div>
+                    <div class="stat-value neutral" id="total">-</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Healthy</div>
+                    <div class="stat-value healthy" id="healthy">-</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Issues</div>
+                    <div class="stat-value unhealthy" id="unhealthy">-</div>
+                </div>
+            </div>
+            <div class="last-updated" id="timestamp">Checking status...</div>
+        </header>
+
+        <div class="refresh-info">
+            ⏱️ Dashboard refreshes automatically every 30 seconds. Last check runs every 60 minutes.
+        </div>
+
+        <div id="error-container"></div>
+
+        <div class="dashboard" id="dashboard">
+            <div class="loading">Loading health check data...</div>
+        </div>
+
+        <footer>
+            <p>GTM Health Check Dashboard • Auto-refreshes every 30 seconds</p>
+            <p>Detailed daily checks run weekdays at 07:00 Europe/Brussels</p>
+        </footer>
+    </div>
+
+    <script>
+        const STATUS_FILE = 'status.json';
+        const REFRESH_INTERVAL = 30000; // 30 seconds
+        const CACHE_BUST = `?t=${Date.now()}`;
+
+        async function loadStatus() {
+            try {
+                const response = await fetch(STATUS_FILE + CACHE_BUST);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const data = await response.json();
+                renderDashboard(data);
+                clearErrorMessage();
+            } catch (error) {
+                showErrorMessage(`Failed to load status: ${error.message}`);
+                console.error('Error loading status:', error);
+            }
+        }
+
+        function renderDashboard(data) {
+            // Update summary
+            document.getElementById('total').textContent = data.total;
+            document.getElementById('healthy').textContent = data.healthy;
+            document.getElementById('unhealthy').textContent = data.unhealthy;
+
+            // Update timestamp
+            const timestamp = new Date(data.timestamp);
+            const formatted = timestamp.toLocaleString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                timeZoneName: 'short'
+            });
+            document.getElementById('timestamp').textContent = `Last checked: ${formatted}`;
+
+            // Build site cards
+            const dashboard = document.getElementById('dashboard');
+            dashboard.innerHTML = '';
+
+            // Sort: unhealthy first, then by brand name
+            const sorted = [...data.sites].sort((a, b) => {
+                if (a.healthy !== b.healthy) {
+                    return a.healthy ? 1 : -1;
+                }
+                return a.brand.localeCompare(b.brand);
+            });
+
+            sorted.forEach(site => {
+                const card = document.createElement('div');
+                card.className = `site-card ${site.healthy ? 'healthy' : 'unhealthy'}`;
+                card.innerHTML = `
+                    <div class="site-brand">${escapeHtml(site.brand)}</div>
+                    <div class="site-url">${escapeHtml(site.url)}</div>
+                    <div class="site-status">
+                        <div class="status-indicator ${site.healthy ? 'healthy' : 'unhealthy'}"></div>
+                        <span class="${site.healthy ? 'text-healthy' : 'text-unhealthy'}">
+                            ${site.healthy ? '✓ Healthy' : '✗ Unreachable'}
+                        </span>
+                    </div>
+                `;
+                dashboard.appendChild(card);
+            });
+        }
+
+        function showErrorMessage(message) {
+            const container = document.getElementById('error-container');
+            if (container.innerHTML === '') {
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error';
+                errorDiv.textContent = message;
+                container.appendChild(errorDiv);
+            }
+        }
+
+        function clearErrorMessage() {
+            document.getElementById('error-container').innerHTML = '';
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Initial load and refresh
+        loadStatus();
+        setInterval(loadStatus, REFRESH_INTERVAL);
+    </script>
+</body>
+</html>

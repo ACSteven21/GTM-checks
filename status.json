@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-12-17T14:35:27.667551+01:00",
+  "total": 10,
+  "healthy": 8,
+  "unhealthy": 2,
+  "sites": [
+    {
+      "brand": "Atlas Copco Group",
+      "url": "https://metrics.atlascopcogroup.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Atlas Copco",
+      "url": "https://metrics.atlascopco.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Balma",
+      "url": "https://metrics.balma.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Chicago Pneumatic",
+      "url": "https://metrics.chicago-pneumatic.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "CP",
+      "url": "https://metrics.cp.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Leybold",
+      "url": "https://metrics.leybold.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Pneumatech",
+      "url": "https://metrics.pneumatech.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Walker Filtration",
+      "url": "https://metrics.walkerfiltration.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "ABAC",
+      "url": "https://metrics.abacaircompressors.com/healthy",
+      "healthy": false
+    },
+    {
+      "brand": "Airnet",
+      "url": "https://metrics.airnet-system.com/healthy",
+      "healthy": false
+    }
+  ]
+}

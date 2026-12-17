@@ -1,0 +1,40 @@
+name: GTM quick health check (hourly)
+
+on:
+  schedule:
+    - cron: "0 * * * *"  # Every hour
+  workflow_dispatch: {}
+
+jobs:
+  quick-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - run: python check_gtm_quick.py
+        env:
+          GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+
+      # Commit status.json to gh-pages branch for dashboard
+      - name: Commit status to gh-pages
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin gh-pages --depth=1 || git checkout --orphan gh-pages
+          git checkout gh-pages
+          git checkout origin/main -- status.json index.html 2>/dev/null || true
+          if [ -f status.json ]; then
+            git add status.json index.html
+            git commit -m "Update GTM status - $(date -u +'%Y-%m-%d %H:%M:%S UTC')" || true
+            git push origin gh-pages
+          fi

@@ -48,4 +48,4 @@ jobs:
           
           git add status.json index.html
           git commit -m "Update GTM status - $(date -u +'%Y-%m-%d %H:%M:%S UTC')" --allow-empty
-          git push origin gh-pages
+          git push -f origin gh-pages

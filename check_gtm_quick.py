@@ -157,14 +157,20 @@ Check the full status page for more details.
 def main():
     start_time = time.time()
     sites = load_websites(WEBSITES_CSV)
+    print(f"Loaded {len(sites)} live sites from CSV")
+    
     results = run_checks(sites)
     duration = time.time() - start_time
 
     # Print summary
     print(f"Check completed in {duration:.1f}s")
+    print(f"Checked: {results['total']} sites")
     print(f"Healthy: {results['healthy']}/{results['total']}")
     if results['unhealthy'] > 0:
         print(f"⚠️  Unhealthy: {results['unhealthy']}")
+        for site in results['sites']:
+            if not site['healthy']:
+                print(f"   - {site['brand']}: {site['url']}")
 
     # Save results for dashboard
     save_results(results)

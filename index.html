@@ -122,6 +122,32 @@
             word-break: break-word;
         }
 
+        .site-links {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .site-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #0066cc;
+            text-decoration: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: rgba(0, 102, 204, 0.05);
+            transition: background 0.2s ease;
+        }
+
+        .site-link:hover {
+            background: rgba(0, 102, 204, 0.1);
+            text-decoration: underline;
+        }
+
         .site-url {
             font-size: 12px;
             color: #666;
@@ -319,9 +345,24 @@
             sorted.forEach(site => {
                 const card = document.createElement('div');
                 card.className = `site-card ${site.healthy ? 'healthy' : 'unhealthy'}`;
+                
+                // Extract domain from metrics URL for website link
+                // e.g., https://metrics.example.com/healthy -> https://www.example.com
+                const domainMatch = site.url.match(/metrics\.([^\/]+)\//);
+                const domain = domainMatch ? domainMatch[1] : null;
+                const websiteUrl = domain ? `https://www.${domain}` : null;
+                
+                // Build links
+                let linksHtml = '<div class="site-links">';
+                if (websiteUrl) {
+                    linksHtml += `<a href="${websiteUrl}" target="_blank" rel="noopener" class="site-link">🌐 Website</a>`;
+                }
+                linksHtml += `<a href="${escapeHtml(site.url)}" target="_blank" rel="noopener" class="site-link">🩺 Health Check</a>`;
+                linksHtml += '</div>';
+                
                 card.innerHTML = `
                     <div class="site-brand">${escapeHtml(site.brand)}</div>
-                    <div class="site-url">${escapeHtml(site.url)}</div>
+                    ${linksHtml}
                     <div class="site-status">
                         <div class="status-indicator ${site.healthy ? 'healthy' : 'unhealthy'}"></div>
                         <span class="${site.healthy ? 'text-healthy' : 'text-unhealthy'}">

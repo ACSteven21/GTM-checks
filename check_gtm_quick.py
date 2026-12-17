@@ -13,6 +13,7 @@ import smtplib
 import ssl
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -24,7 +25,8 @@ import requests
 SCRIPT_DIR = Path(__file__).parent
 WEBSITES_CSV = SCRIPT_DIR / "websites.csv"
 STATUS_JSON = SCRIPT_DIR / "status.json"
-REQUEST_TIMEOUT = 10
+REQUEST_TIMEOUT = 15
+MAX_WORKERS = 10
 REPORT_TZ = ZoneInfo(os.environ.get("REPORT_TIMEZONE", "Europe/Brussels"))
 
 
@@ -57,7 +59,7 @@ def check_endpoint(url, timeout=REQUEST_TIMEOUT):
 
 
 def run_checks(sites):
-    """Check all endpoints and return results with timestamp."""
+    """Check all endpoints in parallel and return results with timestamp."""
     results = {
         "timestamp": datetime.now(REPORT_TZ).isoformat(),
         "total": len(sites),
@@ -66,8 +68,22 @@ def run_checks(sites):
         "sites": [],
     }
 
+    # Check endpoints in parallel for speed
+    site_results = {}
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        future_to_site = {executor.submit(check_endpoint, site["url"]): site for site in sites}
+        for future in as_completed(future_to_site):
+            site = future_to_site[future]
+            try:
+                is_healthy = future.result()
+                site_results[site["url"]] = is_healthy
+            except Exception as exc:
+                print(f"Error checking {site['url']}: {exc}", file=sys.stderr)
+                site_results[site["url"]] = False
+
+    # Build results in original order
     for site in sites:
-        is_healthy = check_endpoint(site["url"])
+        is_healthy = site_results.get(site["url"], False)
         if is_healthy:
             results["healthy"] += 1
         else:

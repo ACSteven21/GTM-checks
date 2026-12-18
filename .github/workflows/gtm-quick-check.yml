@@ -38,17 +38,16 @@ jobs:
           mkdir -p /tmp/gh-pages-content
           cp status.json index.html /tmp/gh-pages-content/
           
-          # Switch to gh-pages branch (create if doesn't exist)
-          git fetch origin gh-pages 2>/dev/null || true
-          git checkout --track origin/gh-pages 2>/dev/null || git checkout --orphan gh-pages
-          
-          # Clear old content and add new files
+          # Always create an orphan branch to avoid stale file issues
+          git checkout --orphan gh-pages-new
           git rm -rf . 2>/dev/null || true
+          
+          # Copy fresh files from temp
           cp /tmp/gh-pages-content/* .
           
           git add status.json index.html
           git commit -m "Update GTM status - $(date -u +'%Y-%m-%d %H:%M:%S UTC')" --allow-empty
-          git push -f origin gh-pages
+          git push -f origin gh-pages-new:gh-pages
 # Refresh workflow scheduling
 
 

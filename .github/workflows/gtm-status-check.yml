@@ -1,54 +1,41 @@
-﻿# Refresh workflow scheduling
-name: GTM quick health check (every 30 min)
+name: GTM status check
 
 on:
   schedule:
-    - cron: "*/30 * * * *"  # Every 30 minutes
+    - cron: '*/30 * * * *'
   workflow_dispatch: {}
 
 permissions:
   contents: write
 
 jobs:
-  quick-check:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: '3.12'
 
       - run: pip install -r requirements.txt
 
       - run: python check_gtm_quick.py
         env:
-          GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
 
-      # Commit status.json to gh-pages branch for dashboard
       - name: Deploy to gh-pages
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          
-          # Create a temporary directory for gh-pages content
           mkdir -p /tmp/gh-pages-content
           cp status.json index.html /tmp/gh-pages-content/
-          
-          # Always create an orphan branch to avoid stale file issues
           git checkout --orphan gh-pages-new
           git rm -rf . 2>/dev/null || true
-          
-          # Copy fresh files from temp
           cp /tmp/gh-pages-content/* .
-          
           git add status.json index.html
           git commit -m "Update GTM status - $(date -u +'%Y-%m-%d %H:%M:%S UTC')" --allow-empty
           git push -f origin gh-pages-new:gh-pages
-# Refresh workflow scheduling
-
-

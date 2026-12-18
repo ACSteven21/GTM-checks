@@ -1,4 +1,5 @@
-﻿name: GTM quick health check (every 30 min)
+﻿# Refresh workflow scheduling
+name: GTM quick health check (every 30 min)
 
 on:
   schedule:

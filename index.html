@@ -89,7 +89,7 @@
 
         .dashboard {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
             gap: 20px;
             margin-bottom: 30px;
         }
@@ -123,35 +123,37 @@
             font-size: 16px;
             font-weight: 600;
             color: #054E5A;
-            margin-bottom: 8px;
+            margin-bottom: 12px;
             word-break: break-word;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .site-brand-text {
+            flex: 0 0 auto;
+        }
+
+        .site-brand-links {
+            display: flex;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .site-brand-links a {
+            font-size: 18px;
+            text-decoration: none;
+            opacity: 0.8;
+            transition: opacity 0.2s ease;
+        }
+
+        .site-brand-links a:hover {
+            opacity: 1;
         }
 
         .site-links {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 12px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .site-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 12px;
-            color: #123F6D;
-            text-decoration: none;
-            padding: 4px 8px;
-            border-radius: 4px;
-            background: rgba(18, 63, 109, 0.08);
-            transition: background 0.2s ease;
-            font-weight: 500;
-        }
-
-        .site-link:hover {
-            background: rgba(18, 63, 109, 0.15);
-            text-decoration: underline;
+            display: none;
         }
 
         .site-url {
@@ -343,17 +345,17 @@
                 const domain = domainMatch ? domainMatch[1] : null;
                 const websiteUrl = domain ? `https://www.${domain}` : null;
                 
-                // Build links
-                let linksHtml = '<div class="site-links">';
+                // Build brand with inline links
+                let brandHtml = `<span class="site-brand-text">${escapeHtml(site.brand)}</span>`;
+                brandHtml += '<div class="site-brand-links">';
                 if (websiteUrl) {
-                    linksHtml += `<a href="${websiteUrl}" target="_blank" rel="noopener" class="site-link">🌐 Website</a>`;
+                    brandHtml += `<a href="${websiteUrl}" target="_blank" rel="noopener" title="Visit website">🌐</a>`;
                 }
-                linksHtml += `<a href="${escapeHtml(site.url)}" target="_blank" rel="noopener" class="site-link">🩺 Health Check</a>`;
-                linksHtml += '</div>';
+                brandHtml += `<a href="${escapeHtml(site.url)}" target="_blank" rel="noopener" title="Health check">🩺</a>`;
+                brandHtml += '</div>';
                 
                 card.innerHTML = `
-                    <div class="site-brand">${escapeHtml(site.brand)}</div>
-                    ${linksHtml}
+                    <div class="site-brand">${brandHtml}</div>
                     <div class="site-status">
                         <div class="status-indicator ${site.healthy ? 'healthy' : 'unhealthy'}"></div>
                         <span class="${site.healthy ? 'text-healthy' : 'text-unhealthy'}">

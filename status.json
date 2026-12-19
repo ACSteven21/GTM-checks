@@ -1,0 +1,293 @@
+{
+  "timestamp": "2026-12-19T21:50:12.597991+01:00",
+  "total": 57,
+  "healthy": 57,
+  "unhealthy": 0,
+  "sites": [
+    {
+      "brand": "ABAC",
+      "url": "https://metrics.abacaircompressors.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "AGRE AT",
+      "url": "https://metrics.agre.at/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "AGRE DE",
+      "url": "https://metrics.agre.de/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Airnet",
+      "url": "https://metrics.airnet-system.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "ALUP",
+      "url": "https://metrics.alup.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "APT",
+      "url": "https://metrics.apt-tools.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Atlas Copco Group",
+      "url": "https://metrics.atlascopcogroup.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Atlas Copco",
+      "url": "https://metrics.atlascopco.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Atlas Copco CN",
+      "url": "https://metrics.atlascopco.com.cn/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Balma",
+      "url": "https://metrics.balma.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Beacon Medaes",
+      "url": "https://metrics.beaconmedaes.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Ceccato",
+      "url": "https://metrics.ceccato.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Ceres Technologies",
+      "url": "https://metrics.cerestechnologies.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Chicago Pneumatic",
+      "url": "https://metrics.chicago-pneumatic.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Class 1 Inc",
+      "url": "https://metrics.class1inc.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Compresseurs Mauguiere",
+      "url": "https://metrics.compresseurs-mauguiere.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "CP",
+      "url": "https://metrics.cp.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "CPC Pumps",
+      "url": "https://metrics.cpcpumps.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Creemers",
+      "url": "https://metrics.creemers.nl/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "CSK",
+      "url": "https://metrics.csk.kr/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "CVS Engineering",
+      "url": "https://metrics.cvs-eng.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Danmil",
+      "url": "https://metrics.danmil.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Dekker Vacuum",
+      "url": "https://metrics.dekkervacuum.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "ECO Steam and Heating",
+      "url": "https://metrics.eco-steamandheating.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Edwards Vacuum",
+      "url": "https://metrics.edwardsvacuum.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Edwards Vacuum CN",
+      "url": "https://metrics.edwardsvacuum.cn/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Ekomak",
+      "url": "https://metrics.ekomak.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Eurochiller",
+      "url": "https://metrics.eurochiller.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Fiac",
+      "url": "https://metrics.fiac.it/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Isravision",
+      "url": "https://metrics.isravision.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Itubombas",
+      "url": "https://metrics.itubombas.com.br/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Liutech",
+      "url": "https://metrics.liutech.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "KyungWon",
+      "url": "https://metrics.kyungwon.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Leybold",
+      "url": "https://metrics.leybold.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Leybold CN",
+      "url": "https://metrics.leybold.cn/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Mark Compressors",
+      "url": "https://metrics.mark-compressors.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Medgas Technik",
+      "url": "https://metrics.medgas-technik.de/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "MidSouthMach",
+      "url": "https://metrics.midsouthmach.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Mustang Air Services",
+      "url": "https://metrics.mustangairservices.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Nano Purification",
+      "url": "https://metrics.nano-purification.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Pneumatech",
+      "url": "https://metrics.pneumatech.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Powerhouse",
+      "url": "https://metrics.powerhouse.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Puska",
+      "url": "https://metrics.puska.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Randair",
+      "url": "https://metrics.randair.co.za/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Reno",
+      "url": "https://metrics.reno.dk/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Rodcraft",
+      "url": "https://metrics.rodcraft.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Schneider Airsystems COM",
+      "url": "https://metrics.schneider-airsystems.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Schneider Airsystems DE",
+      "url": "https://metrics.schneider-airsystems.de/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Sogimair",
+      "url": "https://metrics.sogimair.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Stokes Vacuum",
+      "url": "https://metrics.stokesvacuum.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Varisco Pumps",
+      "url": "https://metrics.variscopumps.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Walker Filtration",
+      "url": "https://metrics.walkerfiltration.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Water for All",
+      "url": "https://metrics.water4all.org/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Worthington Creyssensac",
+      "url": "https://metrics.worthington-creyssensac.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Desoutter Tools",
+      "url": "http://metrics.desouttertools.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Fuji Tools",
+      "url": "http://metrics.fujitools.com/healthy",
+      "healthy": true
+    },
+    {
+      "brand": "Rodcraft HTTP",
+      "url": "http://metrics.rodcraft.com/healthy",
+      "healthy": true
+    }
+  ]
+}
